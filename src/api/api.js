@@ -52,7 +52,8 @@ function notify() {
 
 async function fetchSeed(name, fallback) {
   try {
-    const res = await fetch(`/data/${name}.json`, { cache: 'no-store' })
+    const base = import.meta.env.BASE_URL || '/'
+    const res = await fetch(`${base}data/${name}.json`, { cache: 'no-store' })
     if (!res.ok) return structuredClone(fallback)
     return await res.json()
   } catch {

@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 
 export default defineConfig({
+  base: '/Overtime/',
   plugins: [
     tailwindcss(),
     VitePWA({
@@ -11,8 +12,8 @@ export default defineConfig({
       includeAssets: ['icons/*.svg', 'offline.html'],
       manifest: false,
       workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/data\//],
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\/data\//],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',
