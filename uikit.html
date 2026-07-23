@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>UI Kit — اضافهکاری</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/css/main.css" />
+  </head>
+  <body class="bg-bg-secondary text-text-primary antialiased">
+    <main id="kit-root" class="max-w-3xl mx-auto px-lg py-3xl flex flex-col gap-3xl safe-top"></main>
+    <script type="module">
+      import { ui, el } from '/src/ui/classes.js'
+      import {
+        createButton,
+        createCheckbox,
+        createEmptyState,
+        createField,
+        createJalaliStepper,
+        createStatChip,
+        createSwitch,
+        createTextarea,
+      } from '/src/ui/components.js'
+      import { showToast, openBottomSheet } from '/src/ui/feedback.js'
+
+      const root = document.getElementById('kit-root')
+
+      const themeRow = el('div', { className: 'flex gap-md flex-wrap' }, [
+        createButton({
+          label: 'روشن',
+          variant: 'secondary',
+          onClick: () => document.documentElement.setAttribute('data-theme', 'light'),
+        }),
+        createButton({
+          label: 'تاریک',
+          variant: 'secondary',
+          onClick: () => document.documentElement.setAttribute('data-theme', 'dark'),
+        }),
+        el('a', {
+          href: '/',
+          className: `${ui.btnPrimary} ${ui.btnBlock} max-w-48`,
+          text: 'بازگشت به اپ',
+        }),
+      ])
+
+      root.append(
+        el('header', { className: 'flex flex-col gap-sm' }, [
+          el('p', { className: ui.muted, text: 'Design System' }),
+          el('h1', { className: 'text-3xl font-bold text-text-primary leading-tight', text: 'UI Kit اضافهکاری' }),
+          el('p', {
+            className: ui.helper,
+            text: 'این صفحه از همان recipes در classes.js و components.js رندر می‌شود تا drift نداشته باشد.',
+          }),
+          themeRow,
+        ]),
+      )
+
+      const colors = el('section', { className: ui.card }, [
+        el('div', { className: ui.cardHeader }, [el('h2', { className: ui.sectionTitle, text: 'رنگ‌ها' })]),
+        el('div', { className: `${ui.cardPad} grid grid-cols-2 md:grid-cols-4 gap-md` }, [
+          el('div', { className: 'rounded-2xl bg-primary text-text-inverse p-lg text-sm', text: 'primary' }),
+          el('div', { className: 'rounded-2xl bg-success text-text-inverse p-lg text-sm', text: 'success' }),
+          el('div', { className: 'rounded-2xl bg-danger text-text-inverse p-lg text-sm', text: 'danger' }),
+          el('div', { className: 'rounded-2xl bg-bg-tertiary text-text-primary p-lg text-sm border border-border-medium', text: 'tertiary' }),
+        ]),
+      ])
+
+      const buttons = el('section', { className: ui.card }, [
+        el('div', { className: ui.cardHeader }, [el('h2', { className: ui.sectionTitle, text: 'دکمه‌ها' })]),
+        el('div', { className: `${ui.cardPad} flex flex-col md:flex-row gap-md flex-wrap` }, [
+          createButton({ label: 'Primary', onClick: () => showToast('Primary', 'info') }),
+          createButton({ label: 'Secondary', variant: 'secondary', onClick: () => showToast('Secondary') }),
+          createButton({
+            label: 'Danger sheet',
+            variant: 'danger',
+            onClick: () => openBottomSheet({ title: 'حذف نمونه', body: 'تست focus trap و Escape', danger: true }),
+          }),
+        ]),
+      ])
+
+      const formSec = el('section', { className: ui.card })
+      const formBody = el('div', { className: `${ui.cardPad} flex flex-col gap-lg max-w-md` })
+      const field = createField({ id: 'kit-input', label: 'نمونه اینپوت', placeholder: 'مقدار' })
+      field.setError('نمونه خطای فیلد با aria-invalid')
+      formBody.append(
+        field.wrap,
+        createJalaliStepper({ id: 'kit-date', onChange: () => {} }).wrap,
+        createTextarea({ id: 'kit-note', label: 'متن‌بلند', value: '' }).wrap,
+        createSwitch({ id: 'kit-sw', label: 'سوئیچ RTL-safe', checked: true }).row,
+        createCheckbox({ id: 'kit-cb', label: 'چک‌باکس نمونه', checked: false }).wrap,
+        el('div', { className: 'flex gap-sm flex-wrap' }, [
+          el('span', { className: ui.badgeHoliday, text: 'تعطیل' }),
+          el('span', { className: ui.badgeNormal, text: 'عادی' }),
+          el('span', { className: ui.badgeSuccess, text: 'موفق' }),
+        ]),
+      )
+      formSec.append(
+        el('div', { className: ui.cardHeader }, [el('h2', { className: ui.sectionTitle, text: 'فرم و وضعیت‌ها' })]),
+        formBody,
+      )
+
+      const stats = el('section', { className: ui.card }, [
+        el('div', { className: ui.cardHeader }, [el('h2', { className: ui.sectionTitle, text: 'آمار هدر' })]),
+        el('div', { className: `${ui.cardPad} flex gap-sm` }, [
+          createStatChip({ label: 'ساعات عادی', value: '۳:۳۰', hint: 'ساعت' }),
+          createStatChip({ label: 'ساعات تعطیل', value: '۲', hint: 'ساعت' }),
+          createStatChip({ label: 'جمع مبلغ', value: '۱٬۲۰۰٬۰۰۰ تومان' }),
+        ]),
+      ])
+
+      const empty = el('section', { className: ui.card }, [
+        el('div', { className: ui.cardHeader }, [el('h2', { className: ui.sectionTitle, text: 'Empty state' })]),
+        createEmptyState({
+          title: 'چیزی نیست',
+          description: 'نمونه empty با CTA',
+          action: createButton({ label: 'اقدام', variant: 'secondary', block: true }),
+        }),
+      ])
+
+      root.append(colors, buttons, formSec, stats, empty)
+    </script>
+  </body>
+</html>

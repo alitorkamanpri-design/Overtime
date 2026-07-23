@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1e3a5f" />
+    <meta name="description" content="ثبت و محاسبه اضافهکاری با تقویم شمسی" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>اضافهکاری | Overtime PWA</title>
+    <link rel="stylesheet" href="/src/css/main.css" />
+  </head>
+  <body class="bg-bg-secondary text-text-primary antialiased">
+    <a href="#app-main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:right-sm focus:z-[100] focus:bg-primary focus:text-text-inverse focus:px-md focus:py-sm focus:rounded-lg">
+      پرش به محتوا
+    </a>
+
+    <div id="app" class="min-h-dvh flex flex-col">
+      <div id="app-header"></div>
+      <main id="app-main" class="flex-1 w-full max-w-md mx-auto px-lg py-lg safe-pb" tabindex="-1"></main>
+      <div id="app-nav"></div>
+    </div>
+
+    <div
+      id="global-loader"
+      class="fixed inset-0 z-[90] bg-bg-secondary/80 backdrop-blur-sm flex items-center justify-center"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      hidden
+    >
+      <div class="bg-bg-primary border border-border-light rounded-3xl shadow-md px-3xl py-2xl flex flex-col items-center gap-md min-w-48">
+        <div class="w-10 h-10 rounded-full border-4 border-border-medium border-t-primary animate-spin" aria-hidden="true"></div>
+        <p data-loader-text class="text-sm text-text-secondary">در حال بارگذاری…</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>

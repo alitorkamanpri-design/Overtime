@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* Brand / semantic colors (resolved via CSS vars for theme switch) */
+  --color-primary: var(--ow-primary);
+  --color-secondary: var(--ow-secondary);
+  --color-accent: var(--ow-accent);
+  --color-success: var(--ow-success);
+  --color-danger: var(--ow-danger);
+
+  --color-text-primary: var(--ow-text-primary);
+  --color-text-secondary: var(--ow-text-secondary);
+  --color-text-muted: var(--ow-text-muted);
+  --color-text-inverse: var(--ow-text-inverse);
+
+  --color-bg-primary: var(--ow-bg-primary);
+  --color-bg-secondary: var(--ow-bg-secondary);
+  --color-bg-tertiary: var(--ow-bg-tertiary);
+  --color-surface: var(--ow-surface);
+
+  --color-border-light: var(--ow-border-light);
+  --color-border-medium: var(--ow-border-medium);
+  --color-border-dark: var(--ow-border-dark);
+
+  --color-badge-holiday-bg: var(--ow-badge-holiday-bg);
+  --color-badge-holiday-fg: var(--ow-badge-holiday-fg);
+  --color-badge-normal-bg: var(--ow-badge-normal-bg);
+  --color-badge-normal-fg: var(--ow-badge-normal-fg);
+  --color-badge-success-bg: var(--ow-badge-success-bg);
+  --color-badge-success-fg: var(--ow-badge-success-fg);
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 20px;
+  --spacing-2xl: 24px;
+  --spacing-3xl: 32px;
+  --spacing-4xl: 40px;
+  --spacing-5xl: 80px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+
+  /* Typography */
+  --font-sans: "Vazirmatn", "Sahel", ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 1.75;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-focus: 0 0 0 3px rgba(30, 58, 95, 0.12);
+  --shadow-button: 0 4px 12px rgba(30, 58, 95, 0.18);
+
+  /* Max widths */
+  --max-width-app: 28rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+  --max-width-2xl: 42rem;
+  --max-width-3xl: 48rem;
+  --max-width-4xl: 56rem;
+  --max-width-5xl: 64rem;
+  --max-width-6xl: 72rem;
+  --max-width-7xl: 80rem;
+}
+
+:root {
+  --ow-primary: #1e3a5f;
+  --ow-secondary: #64748b;
+  --ow-accent: #0f766e;
+  --ow-success: #0f766e;
+  --ow-danger: #dc2626;
+
+  --ow-text-primary: #0f172a;
+  --ow-text-secondary: #475569;
+  --ow-text-muted: #64748b;
+  --ow-text-inverse: #ffffff;
+
+  --ow-bg-primary: #ffffff;
+  --ow-bg-secondary: #f8fafc;
+  --ow-bg-tertiary: #f1f5f9;
+  --ow-surface: #ffffff;
+
+  --ow-border-light: #e2e8f0;
+  --ow-border-medium: #cbd5e1;
+  --ow-border-dark: #94a3b8;
+
+  --ow-badge-holiday-bg: #fffbeb;
+  --ow-badge-holiday-fg: #92400e;
+  --ow-badge-normal-bg: #f0f9ff;
+  --ow-badge-normal-fg: #0369a1;
+  --ow-badge-success-bg: #f0fdfa;
+  --ow-badge-success-fg: #0f766e;
+
+  --ow-theme-color: #1e3a5f;
+  --transition-fast: all 0.15s ease;
+  --transition-normal: all 0.25s ease;
+  --nav-height: 64px;
+  --header-offset: 0px;
+}
+
+[data-theme="dark"] {
+  --ow-primary: #1e3a5f;
+  --ow-secondary: #94a3b8;
+  --ow-accent: #2dd4bf;
+  --ow-success: #2dd4bf;
+  --ow-danger: #f87171;
+
+  --ow-text-primary: #e2e8f0;
+  --ow-text-secondary: #cbd5e1;
+  --ow-text-muted: #94a3b8;
+  --ow-text-inverse: #ffffff;
+
+  --ow-bg-primary: #0b1220;
+  --ow-bg-secondary: #111827;
+  --ow-bg-tertiary: #1e293b;
+  --ow-surface: #111827;
+
+  --ow-border-light: #1e293b;
+  --ow-border-medium: #334155;
+  --ow-border-dark: #475569;
+
+  --ow-badge-holiday-bg: #451a03;
+  --ow-badge-holiday-fg: #fde68a;
+  --ow-badge-normal-bg: #082f49;
+  --ow-badge-normal-fg: #7dd3fc;
+  --ow-badge-success-bg: #042f2e;
+  --ow-badge-success-fg: #5eead4;
+
+  --ow-theme-color: #0b1220;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-focus: 0 0 0 3px rgba(45, 212, 191, 0.25);
+  --shadow-button: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--ow-bg-secondary);
+    color: var(--ow-text-primary);
+    font-family: var(--font-sans);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  body,
+  button,
+  input,
+  textarea,
+  select,
+  p,
+  div,
+  span,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  label,
+  a {
+    font-family: var(--font-sans) !important;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ow-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .safe-pb {
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .safe-bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .input-invalid {
+    border-color: var(--ow-danger) !important;
+  }
+
+  .toast-host {
+    top: calc(env(safe-area-inset-top, 0px) + 12px + var(--header-offset, 0px));
+  }
+
+  .animate-fade-in {
+    animation: owFadeIn 0.25s ease-out forwards;
+  }
+
+  .animate-sheet-up {
+    animation: owSheetUp 0.25s ease-out forwards;
+  }
+
+  .skeleton-pulse {
+    animation: owSkeleton 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes owFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes owSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes owSkeleton {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+#global-loader[hidden] {
+  display: none !important;
+}
