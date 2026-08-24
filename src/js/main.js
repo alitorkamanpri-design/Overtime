@@ -4,7 +4,9 @@ import { api } from '../api/api.js'
 import { applyTheme, watchSystemTheme } from '../core/theme.js'
 import { setGlobalLoading, showToast } from '../ui/feedback.js'
 import { startRouter } from '../router.js'
+import { initInstallCapture } from '../pwa/install.js'
 
+initInstallCapture()
 registerSW({ immediate: true })
 
 async function boot() {
