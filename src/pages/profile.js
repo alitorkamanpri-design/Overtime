@@ -1,6 +1,7 @@
 import { el, ui } from '../ui/classes.js'
 import { createButton, createField } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
+import { renderInstallCard, renderStorageCard } from '../ui/installBanner.js'
 import { api } from '../api/api.js'
 import { applyTheme } from '../core/theme.js'
 
@@ -28,13 +29,15 @@ export function renderProfilePage(root, ctx) {
     ]),
   )
 
-  page.appendChild(
-    el('div', {
-      className: 'rounded-2xl border border-border-medium bg-bg-tertiary px-lg py-md text-sm text-text-secondary leading-normal',
-      role: 'note',
-      text: 'داده‌ها فقط روی این دستگاه (حافظه مرورگر) ذخیره می‌شوند. برای جابه‌جایی گوشی از پشتیبان استفاده کنید.',
-    }),
-  )
+  const storageHost = el('div', {})
+  storageHost.appendChild(renderStorageCard(api.getStorageInfo()))
+  page.appendChild(storageHost)
+  page.appendChild(renderInstallCard())
+  api.refreshStorageInfo().then((info) => {
+    if (!storageHost.isConnected) return
+    storageHost.innerHTML = ''
+    storageHost.appendChild(renderStorageCard(info))
+  })
 
   const form = el('form', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-lg` })
   const nameField = createField({
@@ -165,7 +168,7 @@ export function renderProfilePage(root, ctx) {
 
   const dangerZone = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
     el('h3', { className: ui.sectionTitle, text: 'داده و نسخه' }),
-    el('p', { className: ui.helper, text: 'نسخه اپ: ۱.۱.۰' }),
+    el('p', { className: ui.helper, text: 'نسخه اپ: ۱.۲.۰' }),
     createButton({
       label: 'اول پشتیبان بگیر',
       variant: 'secondary',
@@ -223,9 +226,9 @@ function buildThemeSelect(current) {
     if (opt.value === current) option.selected = true
     select.appendChild(option)
   })
-  // Preview only until save — revert visual if user leaves without saving is handled on next render from stored theme
   select.addEventListener('change', () => {
     applyTheme(select.value)
   })
+  wrap.appendChild(select)
   return wrap
 }

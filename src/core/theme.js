@@ -1,6 +1,7 @@
 const THEME_ATTR = 'data-theme'
 
 function systemTheme() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light'
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
@@ -11,6 +12,7 @@ export function resolveTheme(preference = 'system') {
 
 export function applyTheme(preference = 'system') {
   const resolved = resolveTheme(preference)
+  if (typeof document === 'undefined') return resolved
   document.documentElement.setAttribute(THEME_ATTR, resolved)
   document.documentElement.style.colorScheme = resolved
 
@@ -26,6 +28,7 @@ export function applyTheme(preference = 'system') {
 }
 
 export function watchSystemTheme(preferenceGetter, onChange) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
   const mq = window.matchMedia('(prefers-color-scheme: dark)')
   const handler = () => {
     const pref = preferenceGetter()

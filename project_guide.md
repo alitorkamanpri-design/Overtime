@@ -21,8 +21,9 @@ PWA فارسی/RTL برای ثبت روزانه اضافهکاری با:
 - آمار هدر: ساعات عادی، ساعات تعطیل، مبلغ کل ماه
 - یادآورهای متنی با/بدون چک‌باکس
 - پروفایل، تم روشن/تاریک/سیستم، لودینگ سراسری
-- ماندگاری در `localStorage` از طریق `api.js`
+- ماندگاری در پایگاه محلی دستگاه (IndexedDB) از طریق `api.js` + آینه OPFS
 - خروجی ماهانه JSON/CSV
+- نصب به‌عنوان PWA روی صفحه اصلی گوشی
 
 ---
 
@@ -35,7 +36,7 @@ PWA فارسی/RTL برای ثبت روزانه اضافهکاری با:
 | CSS | Tailwind CSS v4 (`@tailwindcss/vite`) |
 | تقویم | jalaali-js |
 | PWA | vite-plugin-pwa |
-| داده | JSON seed (`public/data`) + localStorage |
+| داده | JSON seed (`public/data`) + بک‌اند IndexedDB روی دستگاه |
 | زبان | fa / RTL |
 
 دستورات:
@@ -65,6 +66,8 @@ npm run preview
 │   ├── router.js
 │   ├── api/api.js
 │   ├── core/ (calc, jalali, storage, theme)
+│   ├── backend/ (IndexedDB + persist + OPFS)
+│   ├── pwa/ (install prompt)
 │   ├── ui/
 │   └── pages/
 ├── changelog.md
@@ -87,7 +90,8 @@ amount = (normalHours × rate) + (holidayHours × rate × holidayMultiplier)
 
 عبور از نیمه‌شب مجاز است (`end <= start` → +24h).
 
-کلیدهای storage: `ow_settings`, `ow_overtimes`, `ow_reminders`, `ow_meta`
+کلیدهای storage: `ow_settings`, `ow_overtimes`, `ow_reminders`, `ow_meta`  
+موتور: `src/backend` → IndexedDB (اصلی) / OPFS (آینه) / localStorage (مهاجرت و fallback)
 
 ---
 
@@ -111,6 +115,7 @@ amount = (normalHours × rate) + (holidayHours × rate × holidayMultiplier)
 - [x] Vite + Tailwind v4 + RTL + فونت
 - [x] توکن‌های `@theme` + `uikit.html`
 - [x] `storage.js` + `api.js` + seed JSON
+- [x] بک‌اند دستگاه IndexedDB + persist + OPFS (v1.2)
 - [x] `calc.js` + `jalali.js`
 
 ### فاز 1 — شل اپ
@@ -129,6 +134,7 @@ amount = (normalHours × rate) + (holidayHours × rate × holidayMultiplier)
 
 ### فاز 4 — PWA و کیفیت
 - [x] Manifest + SW + آیکون
+- [x] نصب روی گوشی + ذخیره پایدار (v1.2)
 - [x] دسترس‌پذیری پایه و ریسپانسیو
 - [x] `changelog.md` / `project_status.md`
 - [x] تست calc/api + build/preview smoke
@@ -142,6 +148,12 @@ amount = (normalHours × rate) + (holidayHours × rate × holidayMultiplier)
 - [x] Jalali stepper + استراتژی هدر
 - [x] Rename یادداشت/چک‌لیست + CSV BOM + empty CTA
 - [x] UI Kit زنده از `classes.js`
+
+### فاز 6 — بک‌اند محلی گوشی (v1.2)
+- [x] IndexedDB به‌جای منبع حقیقت مرورگر-only
+- [x] مهاجرت localStorage
+- [x] persist() و آینه OPFS
+- [x] UI نصب PWA
 
 جزئیات AC و اولویت Must/Should/Could: [`docs/PRD-v1.1.md`](docs/PRD-v1.1.md)
 

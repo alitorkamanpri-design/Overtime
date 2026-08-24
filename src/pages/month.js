@@ -1,6 +1,7 @@
 import { el, ui } from '../ui/classes.js'
 import { createButton, createEmptyState } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
+import { renderInstallBanner } from '../ui/installBanner.js'
 import { api } from '../api/api.js'
 import { formatHours, formatMoney } from '../core/calc.js'
 import { currentMonthKey, displayJalali, monthLabel, shiftMonth } from '../core/jalali.js'
@@ -31,6 +32,16 @@ export function renderMonthPage(root, ctx) {
 
   root.innerHTML = ''
   const page = el('section', { className: 'animate-fade-in flex flex-col gap-lg' })
+
+  const meta = api.getMeta()
+  if (!meta.installHintDismissedAt) {
+    const banner = renderInstallBanner({
+      onDismiss: async () => {
+        await api.dismissInstallHint()
+      },
+    })
+    if (banner) page.appendChild(banner)
+  }
 
   const toolbar = el('div', { className: 'flex items-center justify-between gap-md' })
   toolbar.append(

@@ -33,7 +33,7 @@ export function renderOnboardingPage(root, ctx) {
     label: 'مبلغ هر ساعت (تومان)',
     type: 'number',
     value: settings.hourlyRate ? String(settings.hourlyRate) : '',
-    attrs: { min: '1', step: '1000', inputmode: 'numeric', required: true },
+    attrs: { min: '0', step: '1000', inputmode: 'numeric', required: true },
   })
   const multiField = createField({
     id: 'ob-multi',

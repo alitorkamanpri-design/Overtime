@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.0 — 2026-08-24
+
+### Added
+- بک‌اند محلی دستگاه: IndexedDB به‌عنوان پایگاه داده گوشی (نه فقط localStorage مرورگر)
+- ذخیره پایدار با `navigator.storage.persist()` بعد از نصب PWA
+- نسخه آینه فایل در Origin Private File System برای دوام بیشتر
+- مهاجرت خودکار داده از `localStorage` به IndexedDB
+- دکمه/راهنمای نصب PWA روی گوشی (Android prompt + راهنمای iOS Safari)
+- بنر نصب در صفحه ماه و کارت وضعیت ذخیره در پروفایل
+- تست‌های `calc` / backend حافظه / API با `node --test`
+
+### Changed
+- `api.js` روی آداپتر بک‌اند دستگاه کار می‌کند؛ UI همچنان فقط از `api` می‌خواند
+- Manifest PWA: آیکون maskable جدا، `id`/`display_override`، قابلیت نصب standalone
+- Service Worker دارایی‌ها و JSON اسکلت را برای کار آفلاین کش می‌کند
+- کپی پروفایل: داده روی گوشی است، نه «فقط حافظه مرورگر»
+
+### Fixed
+- انتخابگر تم در پروفایل به `<select>` وصل نبود و عملاً خالی رندر می‌شد
+
+### Docs
+- `project_status.md` / `project_guide.md` / `README.md` / `promt.md` هم‌راستا با v1.2
+
 ## 1.1.0 — 2026-07-24
 
 ### Added

@@ -1,13 +1,14 @@
 {
   "name": "overtime-pwa",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "PWA برای ثبت و محاسبه اضافهکاری با تقویم شمسی",
+  "description": "PWA برای ثبت و محاسبه اضافهکاری با تقویم شمسی — ذخیره روی گوشی",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test src/core/calc.test.js src/backend/backend.test.js src/api/api.test.js",
     "clean": "node -e \"import('fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\""
   },
   "devDependencies": {
