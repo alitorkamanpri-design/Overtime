@@ -9,12 +9,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.svg', 'icons/*.png', 'offline.html', 'data/*.json', 'manifest.webmanifest'],
+      includeAssets: ['icons/*.svg', 'icons/*.png', 'offline.html', 'data/*.json', 'manifest.webmanifest', 'share-handler.js'],
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,json}'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /share-backup$/],
+        importScripts: ['share-handler.js'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',

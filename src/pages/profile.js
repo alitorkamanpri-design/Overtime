@@ -1,9 +1,11 @@
 import { el, ui } from '../ui/classes.js'
-import { createButton, createField } from '../ui/components.js'
+import { createButton, createField, createSegmented } from '../ui/components.js'
 import { openBottomSheet, showToast, withLoading } from '../ui/feedback.js'
 import { renderInstallCard, renderStorageCard } from '../ui/installBanner.js'
 import { api } from '../api/api.js'
 import { applyTheme } from '../core/theme.js'
+import { APP_VERSION } from '../core/version.js'
+import { importBackupFile } from '../core/backupFile.js'
 
 function downloadBlob(file) {
   const url = URL.createObjectURL(file.blob)
@@ -24,7 +26,7 @@ export function renderProfilePage(root, ctx) {
       el('h2', { className: ui.pageTitle, text: 'پروفایل و تنظیمات' }),
       el('p', {
         className: ui.helper,
-        text: settings.displayName ? `سلام ${settings.displayName}` : 'تنظیمات محاسبه و ظاهر اپ',
+        text: settings.displayName ? `سلام ${settings.displayName}` : 'نرخ، ضریب تعطیل و ظاهر اپ',
       }),
     ]),
   )
@@ -61,9 +63,24 @@ export function renderProfilePage(root, ctx) {
     attrs: { min: '1', step: '0.1', inputmode: 'decimal' },
   })
 
-  const themeWrap = el('div', {})
-  themeWrap.appendChild(el('label', { className: ui.label, for: 'pf-theme', text: 'حالت نمایش' }))
-  themeWrap.appendChild(buildThemeSelect(settings.theme))
+  const themeField = createSegmented({
+    name: 'حالت نمایش',
+    value: settings.theme || 'system',
+    options: [
+      { value: 'system', label: 'سیستم' },
+      { value: 'light', label: 'روشن' },
+      { value: 'dark', label: 'تاریک' },
+    ],
+    onChange: (v) => applyTheme(v),
+  })
+  const themeWrap = el('div', {}, [
+    el('p', { className: ui.label, text: 'حالت نمایش' }),
+    themeField.wrap,
+    el('p', {
+      className: ui.muted,
+      text: 'روشن: کرم و سرمه‌ای · تاریک: طلایی و مشکی',
+    }),
+  ])
 
   form.append(
     nameField.wrap,
@@ -79,12 +96,11 @@ export function renderProfilePage(root, ctx) {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const theme = form.querySelector('#pf-theme')?.value || 'system'
     const patch = {
       displayName: nameField.input.value.trim(),
       hourlyRate: Number(rateField.input.value) || 0,
       holidayMultiplier: Number(multiField.input.value) || 1,
-      theme,
+      theme: themeField.getValue(),
     }
     if (patch.hourlyRate < 0) {
       rateField.setError('نرخ ساعتی نامعتبر است')
@@ -109,55 +125,53 @@ export function renderProfilePage(root, ctx) {
 
   page.appendChild(form)
 
+  const fileInput = el('input', {
+    type: 'file',
+    accept: 'application/json,.json',
+    className: 'hidden',
+  })
+
   const backup = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
-    el('h3', { className: ui.sectionTitle, text: 'پشتیبان‌گیری' }),
+    el('h3', { className: ui.sectionTitle, text: 'پشتیبان JSON' }),
     el('p', {
       className: ui.helper,
-      text: 'خروجی کامل تنظیمات، اضافهکاری‌ها و یادداشت‌ها برای بازیابی بعدی.',
+      text: 'یک فایل JSON بگیرید و همان را با «افزودن بک‌آپ» یا Share به اپ بفرستید تا کامل به داده‌های همین گوشی اضافه شود.',
     }),
     createButton({
-      label: 'خروجی پشتیبان',
-      variant: 'secondary',
+      label: 'پشتیبان‌گیری',
       block: true,
       onClick: async () => {
         try {
           const file = await withLoading(() => api.exportBackup(), 'در حال ساخت پشتیبان…')
           downloadBlob(file)
-          showToast('پشتیبان آماده شد', 'success')
+          showToast('فایل JSON آماده شد', 'success')
         } catch (err) {
           showToast(err.message || 'خطا', 'error')
         }
       },
     }),
     createButton({
-      label: 'بازیابی از فایل',
+      label: 'افزودن بک‌آپ',
       variant: 'secondary',
       block: true,
       onClick: () => fileInput.click(),
     }),
+    el('p', { className: ui.muted, text: `نسخه اپ: ${APP_VERSION}` }),
   ])
 
-  const fileInput = el('input', {
-    type: 'file',
-    accept: 'application/json,.json',
-    className: 'hidden',
-  })
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0]
     fileInput.value = ''
     if (!file) return
     const ok = await openBottomSheet({
-      title: 'بازیابی پشتیبان',
-      body: 'داده‌های فعلی با فایل انتخابی جایگزین می‌شوند. ادامه می‌دهید؟',
-      confirmLabel: 'بازیابی',
-      danger: true,
+      title: 'افزودن بک‌آپ',
+      body: 'رکوردهای فایل JSON به داده‌های فعلی اضافه می‌شوند. موارد هم‌شناسه به‌روز می‌گردند. ادامه می‌دهید؟',
+      confirmLabel: 'افزودن',
     })
     if (!ok) return
     try {
-      const text = await file.text()
-      const data = JSON.parse(text)
-      await withLoading(() => api.restoreBackup(data), 'در حال بازیابی…')
-      showToast('بازیابی انجام شد', 'success')
+      await withLoading(() => importBackupFile(file), 'در حال افزودن بک‌آپ…')
+      showToast('بک‌آپ اضافه شد', 'success')
       ctx.refresh()
     } catch (err) {
       showToast(err.message || 'فایل نامعتبر است', 'error')
@@ -165,70 +179,5 @@ export function renderProfilePage(root, ctx) {
   })
   backup.appendChild(fileInput)
   page.appendChild(backup)
-
-  const dangerZone = el('div', { className: `${ui.card} ${ui.cardPad} flex flex-col gap-md` }, [
-    el('h3', { className: ui.sectionTitle, text: 'داده و نسخه' }),
-    el('p', { className: ui.helper, text: 'نسخه اپ: ۱.۲.۰' }),
-    createButton({
-      label: 'اول پشتیبان بگیر',
-      variant: 'secondary',
-      block: true,
-      onClick: async () => {
-        try {
-          const file = await withLoading(() => api.exportBackup(), 'در حال ساخت پشتیبان…')
-          downloadBlob(file)
-          showToast('پشتیبان آماده شد', 'success')
-        } catch (err) {
-          showToast(err.message || 'خطا', 'error')
-        }
-      },
-    }),
-    createButton({
-      label: 'پاک‌سازی همه داده‌ها',
-      variant: 'danger',
-      block: true,
-      onClick: async () => {
-        const ok = await openBottomSheet({
-          title: 'پاک‌سازی کامل',
-          body: 'همه اضافهکاری‌ها، یادداشت‌ها و تنظیمات پاک می‌شوند. مطمئن هستید؟ پیشنهاد: اول پشتیبان بگیرید.',
-          confirmLabel: 'پاک شود',
-          danger: true,
-        })
-        if (!ok) return
-        try {
-          await withLoading(() => api.resetAll(), 'در حال پاک‌سازی…')
-          showToast('داده‌ها ریست شد', 'success')
-          location.hash = '#/onboarding'
-          ctx.refresh()
-        } catch (err) {
-          showToast(err.message || 'خطا', 'error')
-        }
-      },
-    }),
-  ])
-
-  page.appendChild(dangerZone)
   root.appendChild(page)
-}
-
-function buildThemeSelect(current) {
-  const wrap = el('div', { className: ui.inputWrap })
-  const select = el('select', {
-    id: 'pf-theme',
-    className: ui.input,
-  })
-  ;[
-    { value: 'system', label: 'خودکار (سیستم)' },
-    { value: 'light', label: 'روشن' },
-    { value: 'dark', label: 'تاریک' },
-  ].forEach((opt) => {
-    const option = el('option', { value: opt.value, text: opt.label })
-    if (opt.value === current) option.selected = true
-    select.appendChild(option)
-  })
-  select.addEventListener('change', () => {
-    applyTheme(select.value)
-  })
-  wrap.appendChild(select)
-  return wrap
 }

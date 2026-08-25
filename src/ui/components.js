@@ -145,6 +145,50 @@ export function createCheckbox({ id, label, checked = false, onChange }) {
   return { wrap, input }
 }
 
+export function createSegmented({ name, options, value, onChange }) {
+  const wrap = el('div', {
+    className: ui.segment,
+    role: 'radiogroup',
+    'aria-label': name,
+  })
+  let current = value
+  const buttons = []
+
+  const paint = () => {
+    buttons.forEach((btn) => {
+      const on = btn.dataset.value === current
+      btn.className = `${ui.segmentBtn} ${on ? ui.segmentOn : ui.segmentOff}`
+      btn.setAttribute('aria-checked', on ? 'true' : 'false')
+    })
+  }
+
+  options.forEach((opt) => {
+    const btn = el('button', {
+      type: 'button',
+      role: 'radio',
+      dataset: { value: opt.value },
+      text: opt.label,
+    })
+    btn.addEventListener('click', () => {
+      current = opt.value
+      paint()
+      onChange?.(current)
+    })
+    buttons.push(btn)
+    wrap.appendChild(btn)
+  })
+  paint()
+
+  return {
+    wrap,
+    getValue: () => current,
+    setValue: (next) => {
+      current = next
+      paint()
+    },
+  }
+}
+
 export function createEmptyState({ title, description, action }) {
   const node = el('div', { className: ui.empty, role: 'status' }, [
     el('p', { className: 'text-lg font-medium text-text-primary', text: title }),

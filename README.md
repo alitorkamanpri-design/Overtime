@@ -19,7 +19,7 @@ PWA فارسی برای ثبت روزانه اضافهکاری، محاسبه ض
 - `project_status.md` — وضعیت فعلی
 - `changelog.md` — تاریخچه تغییرات
 - `docs/design-audit.md` — بازبینی UI / Design System
-- `docs/PRD-v1.1.md` — PRD محصول v1.1
+- `ali.md` — توضیح بک‌اند IndexedDB و PWA برای نگهداری بعدی
 - `uikit.html` — مرجع UI Kit (`/uikit.html`)
 
 ## Theme

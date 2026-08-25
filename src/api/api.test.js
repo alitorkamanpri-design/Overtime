@@ -61,4 +61,46 @@ describe('api local backend', () => {
   it('rejects invalid backup files', async () => {
     await assert.rejects(() => api.restoreBackup({ app: 'nope' }), /نامعتبر/)
   })
+
+  it('merges incoming backup without dropping existing rows', async () => {
+    await api.updateSettings({ hourlyRate: 100000, displayName: 'محلی' })
+    const local = await api.createOvertime({
+      dateJalali: '1405-02-01',
+      startTime: '08:00',
+      endTime: '10:00',
+      isHoliday: false,
+      note: 'محلی',
+    })
+    const incoming = {
+      app: 'overtime-pwa',
+      settings: { hourlyRate: 200000, displayName: 'وارداتی' },
+      overtimes: [
+        {
+          id: 'ot_imported',
+          dateJalali: '1405-02-02',
+          startTime: '18:00',
+          endTime: '20:00',
+          isHoliday: false,
+          note: 'فایل',
+          rateApplied: 200000,
+          amount: 400000,
+          normalHours: 2,
+          holidayHours: 0,
+        },
+      ],
+      reminders: [{ id: 'rm_1', text: 'از فایل', hasCheckbox: true, done: false, createdAt: '2026-01-01T00:00:00.000Z' }],
+    }
+    const result = await api.importBackup(incoming)
+    assert.equal(result.overtimeCount, 2)
+    assert.equal(api.getOvertime(local.id).note, 'محلی')
+    assert.equal(api.getOvertime('ot_imported').note, 'فایل')
+    assert.equal(api.getSettings().displayName, 'وارداتی')
+    assert.equal(api.listReminders().length, 1)
+  })
+
+  it('shows the 1.2 update notice only until it is marked seen', async () => {
+    assert.equal(api.needsUpdateNotice(), true)
+    await api.markUpdateNoticeSeen()
+    assert.equal(api.needsUpdateNotice(), false)
+  })
 })

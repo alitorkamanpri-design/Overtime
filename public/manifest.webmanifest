@@ -10,10 +10,34 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
-  "theme_color": "#1e3a5f",
+  "background_color": "#070705",
+  "theme_color": "#d4af37",
   "categories": ["finance", "productivity"],
   "prefer_related_applications": false,
+  "share_target": {
+    "action": "/Overtime/share-backup",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "backup",
+          "accept": ["application/json", "text/plain", ".json"]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "/Overtime/",
+      "accept": {
+        "application/json": [".json"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "/Overtime/icons/icon.svg",

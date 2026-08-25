@@ -16,7 +16,7 @@ export function applyTheme(preference = 'system') {
   document.documentElement.setAttribute(THEME_ATTR, resolved)
   document.documentElement.style.colorScheme = resolved
 
-  const color = getComputedStyle(document.documentElement).getPropertyValue('--ow-theme-color').trim() || '#1e3a5f'
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--ow-theme-color').trim() || '#173a5e'
   let meta = document.querySelector('meta[name="theme-color"]')
   if (!meta) {
     meta = document.createElement('meta')

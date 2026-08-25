@@ -2,18 +2,18 @@
 
 export const ui = {
   btnPrimary:
-    'bg-primary text-text-inverse px-xl py-md rounded-lg font-medium text-base leading-normal hover:-translate-y-0.5 hover:shadow-button transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-primary text-text-inverse px-xl py-md rounded-xl font-semibold text-base leading-normal hover:-translate-y-0.5 hover:shadow-button transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnSecondary:
-    'bg-bg-secondary text-text-secondary border border-border-medium px-xl py-md rounded-lg font-medium text-base leading-normal hover:bg-bg-tertiary transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-bg-secondary text-text-primary border border-border-medium px-xl py-md rounded-xl font-medium text-base leading-normal hover:bg-bg-tertiary hover:border-primary transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnGhost:
-    'bg-transparent text-text-secondary px-md py-sm rounded-lg font-medium text-sm leading-normal hover:bg-bg-tertiary transition-all duration-200 inline-flex items-center justify-center gap-2',
+    'bg-transparent text-text-secondary px-md py-sm rounded-xl font-medium text-sm leading-normal hover:bg-bg-tertiary hover:text-primary transition-all duration-200 inline-flex items-center justify-center gap-2',
   btnDanger:
-    'bg-danger text-text-inverse px-xl py-md rounded-lg font-medium text-base leading-normal hover:opacity-90 transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
+    'bg-danger text-text-inverse px-xl py-md rounded-xl font-medium text-base leading-normal hover:opacity-90 transition-all duration-200 inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none',
   btnIcon:
-    'inline-flex items-center justify-center w-10 h-10 rounded-lg text-text-secondary hover:bg-bg-tertiary transition-all duration-200',
+    'inline-flex items-center justify-center w-10 h-10 rounded-xl text-text-secondary hover:bg-bg-tertiary transition-all duration-200',
   btnBlock: 'w-full',
 
-  card: 'bg-bg-primary border border-border-light rounded-3xl shadow-sm overflow-hidden',
+  card: 'bg-bg-primary border border-border-medium rounded-3xl shadow-md overflow-hidden',
   cardPad: 'p-3xl',
   cardHeader: 'px-3xl py-xl border-b border-border-light',
 
@@ -31,7 +31,7 @@ export const ui = {
   badgeSuccess:
     'inline-flex items-center gap-1.5 bg-badge-success-bg text-badge-success-fg px-2.5 py-1 rounded-lg text-xs font-medium',
 
-  statChip: 'flex flex-col gap-xs min-w-0 flex-1 bg-bg-primary border border-border-light rounded-2xl px-md py-md shadow-sm',
+  statChip: 'flex flex-col gap-xs min-w-0 flex-1 bg-bg-primary border border-border-medium rounded-2xl px-md py-md shadow-sm',
   empty:
     'flex flex-col items-center justify-center text-center gap-md py-4xl px-3xl text-text-secondary',
 
@@ -49,7 +49,12 @@ export const ui = {
   switchTrack:
     'relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border border-border-medium transition-colors duration-200',
   switchThumb:
-    'pointer-events-none absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all duration-200',
+    'pointer-events-none absolute top-0.5 h-5 w-5 rounded-full bg-bg-primary shadow-sm transition-all duration-200',
+
+  segment: 'grid grid-cols-3 gap-xs p-xs rounded-xl bg-bg-tertiary border border-border-light',
+  segmentBtn: 'rounded-lg py-sm px-xs text-sm leading-normal transition-all duration-200',
+  segmentOn: 'bg-primary text-text-inverse font-semibold shadow-sm',
+  segmentOff: 'text-text-secondary font-medium hover:text-text-primary',
 }
 
 export function el(tag, attrs = {}, children = []) {
