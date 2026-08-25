@@ -7,14 +7,14 @@
 
 ## 2. قوانین و خط قرمزها (Constraints)
 - **بدون تنبلی:** تمام لاجیک‌ها باید کامل پیاده‌سازی شوند. رها کردن کدهای ناقص ممنوع است.
-- **بدون هاردکد:** دیتاها باید از `api.js` و JSON/localStorage مدیریت شوند؛ مقادیر UI از توکن‌های `@theme` بیایند.
+- **بدون هاردکد:** دیتاها باید از `api.js` و بک‌اند IndexedDB (`src/backend`) مدیریت شوند؛ مقادیر UI از توکن‌های `@theme` بیایند.
 - **سیستم دیزاین:** تمام رنگ‌ها، فاصله‌ها، تایپ و سایه در `@theme` داخل `src/css/main.css` تعریف شوند. استایل جدید فقط بعد از افزودن توکن.
 - **بدون `tailwind.config.js`:** پیکربندی Tailwind v4 فقط در CSS (`@import "tailwindcss"` + `@theme`).
 - **بدون مقدار hex خام در کلاس‌ها:** از utilityهای تولیدشده از توکن استفاده کن (`bg-primary`, `text-text-secondary`, `p-lg`, …).
 - **کیفیت و دسترس‌پذیری:** Semantic HTML + ARIA الزامی است. RTL کامل (`lang="fa" dir="rtl"`).
 - **Mobile-First اجباری:** ابتدا موبایل، سپس breakpointهای استاندارد.
 - **ریسپانسیو کامل:** هیچ صفحه/کامپوننتی نباید در هیچ عرضی شکسته شود.
-- **داده کاربر:** منبع حقیقت `localStorage` از طریق `src/api/api.js`؛ بعد از refresh نباید پاک شود.
+- **داده کاربر:** منبع حقیقت پایگاه محلی دستگاه (IndexedDB) از طریق `src/api/api.js` و `src/backend`؛ بعد از refresh و بستن اپ نباید پاک شود. localStorage فقط برای مهاجرت/fallback است.
 - **لایه API:** UI فقط از `api.js` داده بخواند/بنویسد تا اتصال بک‌اند بعدی ساده باشد.
 - **تم:** روشن / تاریک / سیستم (`prefers-color-scheme`)؛ سوئیچ دستی در پروفایل.
 - **مستندسازی:** هر تغییر معنادار را در `changelog.md` و `project_status.md` به‌روز کن. روند کلی در `project_guide.md` است.
@@ -54,7 +54,7 @@ amount = (normalHours × rate) + (holidayHours × rate × holidayMultiplier)
 قبل از گسترش صفحات، کامپوننت‌ها و توکن‌ها در `uikit.html` / ماژول‌های `src/ui` یکپارچه باشند.
 
 ### PWA
-`manifest` + Service Worker؛ شل آفلاین؛ داده کاربر در localStorage.
+`manifest` + Service Worker؛ شل آفلاین؛ داده کاربر در IndexedDB دستگاه + persist؛ نصب روی صفحه اصلی.
 
 ## 6. استانداردهای Tailwind (الزامی)
 - Setup طبق `tailwind&vite-config-and-run-guide.md` (Vite + `@tailwindcss/vite`)

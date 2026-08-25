@@ -69,11 +69,11 @@
   --leading-loose: 1.75;
 
   /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  --shadow-focus: 0 0 0 3px rgba(30, 58, 95, 0.12);
-  --shadow-button: 0 4px 12px rgba(30, 58, 95, 0.18);
+  --shadow-sm: 0 1px 3px rgba(23, 42, 64, 0.06);
+  --shadow-md: 0 8px 24px rgba(23, 42, 64, 0.08);
+  --shadow-lg: 0 25px 50px -12px rgba(23, 42, 64, 0.2);
+  --shadow-focus: 0 0 0 3px rgba(23, 58, 94, 0.16);
+  --shadow-button: 0 6px 16px rgba(23, 58, 94, 0.2);
 
   /* Max widths */
   --max-width-app: 28rem;
@@ -90,34 +90,34 @@
 }
 
 :root {
-  --ow-primary: #1e3a5f;
-  --ow-secondary: #64748b;
-  --ow-accent: #0f766e;
+  --ow-primary: #173a5e;
+  --ow-secondary: #5c6b7a;
+  --ow-accent: #b8860b;
   --ow-success: #0f766e;
-  --ow-danger: #dc2626;
+  --ow-danger: #b91c1c;
 
-  --ow-text-primary: #0f172a;
-  --ow-text-secondary: #475569;
-  --ow-text-muted: #64748b;
+  --ow-text-primary: #142033;
+  --ow-text-secondary: #3d4d5f;
+  --ow-text-muted: #5b6b7c;
   --ow-text-inverse: #ffffff;
 
-  --ow-bg-primary: #ffffff;
-  --ow-bg-secondary: #f8fafc;
-  --ow-bg-tertiary: #f1f5f9;
-  --ow-surface: #ffffff;
+  --ow-bg-primary: #fffcf7;
+  --ow-bg-secondary: #f3eee6;
+  --ow-bg-tertiary: #e8e0d2;
+  --ow-surface: #fffcf7;
 
-  --ow-border-light: #e2e8f0;
-  --ow-border-medium: #cbd5e1;
-  --ow-border-dark: #94a3b8;
+  --ow-border-light: #e4ddd0;
+  --ow-border-medium: #cfc4b0;
+  --ow-border-dark: #a39274;
 
-  --ow-badge-holiday-bg: #fffbeb;
-  --ow-badge-holiday-fg: #92400e;
-  --ow-badge-normal-bg: #f0f9ff;
-  --ow-badge-normal-fg: #0369a1;
-  --ow-badge-success-bg: #f0fdfa;
+  --ow-badge-holiday-bg: #fff6e0;
+  --ow-badge-holiday-fg: #8a5a10;
+  --ow-badge-normal-bg: #e8f1f8;
+  --ow-badge-normal-fg: #173a5e;
+  --ow-badge-success-bg: #e7f6f3;
   --ow-badge-success-fg: #0f766e;
 
-  --ow-theme-color: #1e3a5f;
+  --ow-theme-color: #173a5e;
   --transition-fast: all 0.15s ease;
   --transition-normal: all 0.25s ease;
   --nav-height: 64px;
@@ -125,38 +125,39 @@
 }
 
 [data-theme="dark"] {
-  --ow-primary: #1e3a5f;
-  --ow-secondary: #94a3b8;
-  --ow-accent: #2dd4bf;
-  --ow-success: #2dd4bf;
-  --ow-danger: #f87171;
+  --ow-primary: #d4af37;
+  --ow-secondary: #c9a227;
+  --ow-accent: #f1d48a;
+  --ow-success: #e8c547;
+  --ow-danger: #e07060;
 
-  --ow-text-primary: #e2e8f0;
-  --ow-text-secondary: #cbd5e1;
-  --ow-text-muted: #94a3b8;
-  --ow-text-inverse: #ffffff;
+  --ow-text-primary: #f6e7b2;
+  --ow-text-secondary: #d4c48a;
+  --ow-text-muted: #a8945a;
+  --ow-text-inverse: #0a0a0a;
 
-  --ow-bg-primary: #0b1220;
-  --ow-bg-secondary: #111827;
-  --ow-bg-tertiary: #1e293b;
-  --ow-surface: #111827;
+  --ow-bg-primary: #14110b;
+  --ow-bg-secondary: #070705;
+  --ow-bg-tertiary: #1e1a10;
+  --ow-surface: #18150e;
 
-  --ow-border-light: #1e293b;
-  --ow-border-medium: #334155;
-  --ow-border-dark: #475569;
+  --ow-border-light: #2c2616;
+  --ow-border-medium: #4a3f22;
+  --ow-border-dark: #c9a227;
 
-  --ow-badge-holiday-bg: #451a03;
-  --ow-badge-holiday-fg: #fde68a;
-  --ow-badge-normal-bg: #082f49;
-  --ow-badge-normal-fg: #7dd3fc;
-  --ow-badge-success-bg: #042f2e;
-  --ow-badge-success-fg: #5eead4;
+  --ow-badge-holiday-bg: #2a2008;
+  --ow-badge-holiday-fg: #f5d76e;
+  --ow-badge-normal-bg: #1c180e;
+  --ow-badge-normal-fg: #e8c547;
+  --ow-badge-success-bg: #241e0c;
+  --ow-badge-success-fg: #d4af37;
 
-  --ow-theme-color: #0b1220;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-focus: 0 0 0 3px rgba(45, 212, 191, 0.25);
-  --shadow-button: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --ow-theme-color: #070705;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 25px 50px rgba(0, 0, 0, 0.65);
+  --shadow-focus: 0 0 0 3px rgba(212, 175, 55, 0.32);
+  --shadow-button: 0 6px 18px rgba(212, 175, 55, 0.28);
 }
 
 @layer base {
@@ -178,6 +179,12 @@
     color: var(--ow-text-primary);
     font-family: var(--font-sans);
     transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(900px 420px at 100% -8%, color-mix(in srgb, var(--ow-primary) 18%, transparent), transparent 55%),
+      var(--ow-bg-secondary);
   }
 
   body,
@@ -209,6 +216,11 @@
   :focus-visible {
     outline: 2px solid var(--ow-primary);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--ow-primary) 35%, transparent);
+    color: var(--ow-text-primary);
   }
 }
 

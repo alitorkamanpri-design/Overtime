@@ -1,14 +1,15 @@
 # Overtime PWA
 
-PWA فارسی برای ثبت روزانه اضافهکاری، محاسبه ضریب تعطیل، یادآور و خروجی ماهانه.
+PWA فارسی برای ثبت روزانه اضافهکاری، محاسبه ضریب تعطیل، یادداشت، خروجی ماهانه و **ذخیره داده روی گوشی** (IndexedDB). نصب‌پذیر به‌صورت اپ روی صفحه اصلی.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Dev server → localhost:3000 |
+| `npm run dev` | Dev server → localhost:3000/Overtime/ |
 | `npm run build` | Production build → /dist |
 | `npm run preview` | Preview production build |
+| `npm run test` | Unit tests (calc + backend + api) |
 | `npm run clean` | Delete /dist |
 
 ## Docs
@@ -18,7 +19,7 @@ PWA فارسی برای ثبت روزانه اضافهکاری، محاسبه ض
 - `project_status.md` — وضعیت فعلی
 - `changelog.md` — تاریخچه تغییرات
 - `docs/design-audit.md` — بازبینی UI / Design System
-- `docs/PRD-v1.1.md` — PRD محصول v1.1
+- `ali.md` — توضیح بک‌اند IndexedDB و PWA برای نگهداری بعدی
 - `uikit.html` — مرجع UI Kit (`/uikit.html`)
 
 ## Theme

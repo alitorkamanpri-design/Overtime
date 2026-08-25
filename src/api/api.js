@@ -1,14 +1,14 @@
-import { KEYS, readJson, writeJson, clearAppStorage } from '../core/storage.js'
+import { createBackend, createMemoryBackend, KEYS } from '../backend/index.js'
 import { jalaliMonthKey } from '../core/jalali.js'
 import {
   buildSnapshot,
-  calcAmount,
   hasSnapshot,
   rangesOverlap,
   resolveEntryAmounts,
   summarizeEntries,
 } from '../core/calc.js'
 import { applyTheme } from '../core/theme.js'
+import { UPDATE_NOTICE_ID } from '../core/version.js'
 
 const SCHEMA_VERSION = 2
 
@@ -26,17 +26,21 @@ const DEFAULT_META = {
   version: SCHEMA_VERSION,
   onboardingDone: false,
   onboardingSkippedAt: null,
+  installHintDismissedAt: null,
+  lastSeenUpdateNotice: null,
   seededAt: null,
 }
 
 const listeners = new Set()
 let ready = false
+let backend = createMemoryBackend()
 
 function uid(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 }
 
 function delay(ms = 120) {
+  if (backend?.driver === 'memory') return Promise.resolve()
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
@@ -50,9 +54,18 @@ function notify() {
   })
 }
 
+function readJson(key, fallback) {
+  return backend.get(key, fallback)
+}
+
+async function writeJson(key, value) {
+  await backend.set(key, value)
+}
+
 async function fetchSeed(name, fallback) {
   try {
-    const base = import.meta.env.BASE_URL || '/'
+    if (typeof fetch !== 'function') return structuredClone(fallback)
+    const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
     const res = await fetch(`${base}data/${name}.json`, { cache: 'no-store' })
     if (!res.ok) return structuredClone(fallback)
     return await res.json()
@@ -73,9 +86,9 @@ function getMeta() {
   return ensureMeta(readJson(KEYS.meta, DEFAULT_META))
 }
 
-function setMeta(patch) {
+async function setMeta(patch) {
   const next = ensureMeta({ ...getMeta(), ...patch })
-  writeJson(KEYS.meta, next)
+  await writeJson(KEYS.meta, next)
   return next
 }
 
@@ -91,12 +104,12 @@ function withSnapshot(payload, settings) {
   }
 }
 
-function migrateOvertimesIfNeeded() {
+async function migrateOvertimesIfNeeded() {
   const meta = getMeta()
   const settings = ensureSettingsShape(readJson(KEYS.settings, DEFAULT_SETTINGS))
   const all = readJson(KEYS.overtimes, [])
   if (!Array.isArray(all)) {
-    writeJson(KEYS.overtimes, [])
+    await writeJson(KEYS.overtimes, [])
     return
   }
   let changed = false
@@ -106,15 +119,17 @@ function migrateOvertimesIfNeeded() {
     const snap = buildSnapshot(entry, settings)
     return { ...entry, ...snap }
   })
-  if (changed) writeJson(KEYS.overtimes, migrated)
+  if (changed) await writeJson(KEYS.overtimes, migrated)
   if (meta.version < SCHEMA_VERSION) {
-    setMeta({ version: SCHEMA_VERSION })
+    await setMeta({ version: SCHEMA_VERSION })
   }
 }
 
 export const api = {
-  async init() {
-    if (ready) return getSnapshot()
+  async init(options = {}) {
+    if (ready && !options.force) return getSnapshot()
+
+    backend = options.store || (await createBackend())
 
     const meta = readJson(KEYS.meta, null)
     if (!meta?.seeded) {
@@ -123,22 +138,27 @@ export const api = {
         fetchSeed('overtimes', []),
         fetchSeed('reminders', []),
       ])
-      writeJson(KEYS.settings, ensureSettingsShape(settingsSeed))
-      writeJson(KEYS.overtimes, Array.isArray(overtimesSeed) ? overtimesSeed : [])
-      writeJson(KEYS.reminders, Array.isArray(remindersSeed) ? remindersSeed : [])
-      writeJson(KEYS.meta, {
+      await writeJson(KEYS.settings, ensureSettingsShape(settingsSeed))
+      await writeJson(KEYS.overtimes, Array.isArray(overtimesSeed) ? overtimesSeed : [])
+      await writeJson(KEYS.reminders, Array.isArray(remindersSeed) ? remindersSeed : [])
+      await writeJson(KEYS.meta, {
         ...DEFAULT_META,
         seeded: true,
         version: SCHEMA_VERSION,
         seededAt: new Date().toISOString(),
         onboardingDone: false,
+        storageEngine: backend.driver,
       })
     } else {
-      writeJson(KEYS.settings, ensureSettingsShape(readJson(KEYS.settings, DEFAULT_SETTINGS)))
-      if (!Array.isArray(readJson(KEYS.overtimes, []))) writeJson(KEYS.overtimes, [])
-      if (!Array.isArray(readJson(KEYS.reminders, []))) writeJson(KEYS.reminders, [])
-      setMeta({ ...ensureMeta(meta), seeded: true })
-      migrateOvertimesIfNeeded()
+      await writeJson(KEYS.settings, ensureSettingsShape(readJson(KEYS.settings, DEFAULT_SETTINGS)))
+      if (!Array.isArray(readJson(KEYS.overtimes, []))) await writeJson(KEYS.overtimes, [])
+      if (!Array.isArray(readJson(KEYS.reminders, []))) await writeJson(KEYS.reminders, [])
+      await setMeta({
+        ...ensureMeta(meta),
+        seeded: true,
+        storageEngine: backend.driver,
+      })
+      await migrateOvertimesIfNeeded()
     }
 
     applyTheme(api.getSettings().theme)
@@ -161,13 +181,28 @@ export const api = {
     if (hourlyRate != null) patch.hourlyRate = Number(hourlyRate) || 0
     if (holidayMultiplier != null) patch.holidayMultiplier = Number(holidayMultiplier) || 1.5
     const next = ensureSettingsShape({ ...api.getSettings(), ...patch, updatedAt: new Date().toISOString() })
-    writeJson(KEYS.settings, next)
-    setMeta({
+    await writeJson(KEYS.settings, next)
+    await setMeta({
       onboardingDone: true,
       onboardingSkippedAt: skipped ? new Date().toISOString() : null,
     })
     notify()
     return next
+  },
+
+  async dismissInstallHint() {
+    await setMeta({ installHintDismissedAt: new Date().toISOString() })
+    notify()
+    return getMeta()
+  },
+
+  needsUpdateNotice() {
+    return getMeta().lastSeenUpdateNotice !== UPDATE_NOTICE_ID
+  },
+
+  async markUpdateNoticeSeen() {
+    await setMeta({ lastSeenUpdateNotice: UPDATE_NOTICE_ID })
+    return getMeta()
   },
 
   subscribe(listener) {
@@ -179,12 +214,21 @@ export const api = {
     return ensureSettingsShape(readJson(KEYS.settings, DEFAULT_SETTINGS))
   },
 
+  getStorageInfo() {
+    return backend.getInfo()
+  },
+
+  async refreshStorageInfo() {
+    if (typeof backend.refreshEstimate === 'function') return backend.refreshEstimate()
+    return backend.getInfo()
+  },
+
   async updateSettings(patch) {
     await delay()
     const next = ensureSettingsShape({ ...api.getSettings(), ...patch, updatedAt: new Date().toISOString() })
-    writeJson(KEYS.settings, next)
+    await writeJson(KEYS.settings, next)
     if (patch.theme != null) applyTheme(next.theme)
-    if (Number(next.hourlyRate) > 0) setMeta({ onboardingDone: true })
+    if (Number(next.hourlyRate) > 0) await setMeta({ onboardingDone: true })
     notify()
     return next
   },
@@ -227,7 +271,7 @@ export const api = {
     }
     const all = readJson(KEYS.overtimes, [])
     all.push(entry)
-    writeJson(KEYS.overtimes, all)
+    await writeJson(KEYS.overtimes, all)
     notify()
     return entry
   },
@@ -243,7 +287,7 @@ export const api = {
       ...withSnapshot(payload, settings),
       updatedAt: new Date().toISOString(),
     }
-    writeJson(KEYS.overtimes, all)
+    await writeJson(KEYS.overtimes, all)
     notify()
     return all[idx]
   },
@@ -251,7 +295,7 @@ export const api = {
   async deleteOvertime(id) {
     await delay()
     const all = readJson(KEYS.overtimes, [])
-    writeJson(
+    await writeJson(
       KEYS.overtimes,
       all.filter((item) => item.id !== id),
     )
@@ -298,7 +342,7 @@ export const api = {
     if (!item.text) throw new Error('متن یادداشت خالی است')
     const all = readJson(KEYS.reminders, [])
     all.unshift(item)
-    writeJson(KEYS.reminders, all)
+    await writeJson(KEYS.reminders, all)
     notify()
     return item
   },
@@ -314,7 +358,7 @@ export const api = {
       text: patch.text != null ? String(patch.text).trim() : all[idx].text,
       updatedAt: new Date().toISOString(),
     }
-    writeJson(KEYS.reminders, all)
+    await writeJson(KEYS.reminders, all)
     notify()
     return all[idx]
   },
@@ -325,7 +369,7 @@ export const api = {
     const idx = all.findIndex((item) => item.id === id)
     if (idx < 0) throw new Error('یادداشت پیدا نشد')
     all[idx] = { ...all[idx], done: done ?? !all[idx].done }
-    writeJson(KEYS.reminders, all)
+    await writeJson(KEYS.reminders, all)
     notify()
     return all[idx]
   },
@@ -333,7 +377,7 @@ export const api = {
   async deleteReminder(id) {
     await delay()
     const all = readJson(KEYS.reminders, [])
-    writeJson(
+    await writeJson(
       KEYS.reminders,
       all.filter((item) => item.id !== id),
     )
@@ -406,35 +450,86 @@ export const api = {
 
   async restoreBackup(data) {
     await delay()
-    if (!data || data.app !== 'overtime-pwa' || !data.settings || !Array.isArray(data.overtimes) || !Array.isArray(data.reminders)) {
-      throw new Error('فایل پشتیبان نامعتبر است')
-    }
-    writeJson(KEYS.settings, ensureSettingsShape(data.settings))
-    writeJson(KEYS.overtimes, data.overtimes)
-    writeJson(KEYS.reminders, data.reminders)
-    writeJson(
+    const parsed = parseBackupPayload(data)
+    await writeJson(KEYS.settings, ensureSettingsShape(parsed.settings))
+    await writeJson(KEYS.overtimes, parsed.overtimes)
+    await writeJson(KEYS.reminders, parsed.reminders)
+    await writeJson(
       KEYS.meta,
       ensureMeta({
-        ...data.meta,
+        ...parsed.meta,
         seeded: true,
         version: SCHEMA_VERSION,
         restoredAt: new Date().toISOString(),
+        storageEngine: backend.driver,
       }),
     )
-    migrateOvertimesIfNeeded()
+    await migrateOvertimesIfNeeded()
     applyTheme(api.getSettings().theme)
     notify()
     return true
   },
 
+  async importBackup(data) {
+    await delay()
+    const parsed = parseBackupPayload(data)
+    const settings = ensureSettingsShape({ ...api.getSettings(), ...parsed.settings })
+    const overtimes = mergeById(readJson(KEYS.overtimes, []), parsed.overtimes, 'ot')
+    const reminders = mergeById(readJson(KEYS.reminders, []), parsed.reminders, 'rm')
+    await writeJson(KEYS.settings, { ...settings, updatedAt: new Date().toISOString() })
+    await writeJson(KEYS.overtimes, overtimes)
+    await writeJson(KEYS.reminders, reminders)
+    await setMeta({
+      lastImportedAt: new Date().toISOString(),
+      storageEngine: backend.driver,
+      onboardingDone: Number(settings.hourlyRate) > 0 ? true : getMeta().onboardingDone,
+    })
+    await migrateOvertimesIfNeeded()
+    applyTheme(api.getSettings().theme)
+    notify()
+    return {
+      overtimeCount: overtimes.length,
+      reminderCount: reminders.length,
+    }
+  },
+
   async resetAll() {
     await delay()
-    clearAppStorage()
+    const store = backend
+    await store.clear()
     ready = false
-    await api.init()
+    await api.init({ store, force: true })
     notify()
     return true
   },
+}
+
+function mergeById(existing, incoming, prefix) {
+  const map = new Map()
+  const source = Array.isArray(existing) ? existing : []
+  const extra = Array.isArray(incoming) ? incoming : []
+  source.forEach((row) => {
+    if (row && row.id) map.set(row.id, row)
+  })
+  extra.forEach((row) => {
+    if (!row || typeof row !== 'object') return
+    const id = row.id || uid(prefix)
+    const prev = map.get(id)
+    map.set(id, prev ? { ...prev, ...row, id } : { ...row, id })
+  })
+  return [...map.values()]
+}
+
+function parseBackupPayload(data) {
+  if (!data || data.app !== 'overtime-pwa' || !Array.isArray(data.overtimes) || !Array.isArray(data.reminders)) {
+    throw new Error('فایل پشتیبان نامعتبر است')
+  }
+  return {
+    settings: data.settings || {},
+    overtimes: data.overtimes,
+    reminders: data.reminders,
+    meta: data.meta || {},
+  }
 }
 
 function getSnapshot() {

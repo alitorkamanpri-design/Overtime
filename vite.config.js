@@ -9,11 +9,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.svg', 'offline.html'],
+      includeAssets: ['icons/*.svg', 'icons/*.png', 'offline.html', 'data/*.json', 'manifest.webmanifest', 'share-handler.js'],
       manifest: false,
       workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,json}'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/\/data\//],
+        navigateFallbackDenylist: [/^\/api\//, /share-backup$/],
+        importScripts: ['share-handler.js'],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',
@@ -21,6 +23,14 @@ export default defineConfig({
             options: {
               cacheName: 'ow-fonts',
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/data/') && url.pathname.endsWith('.json'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ow-seed-json',
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],
