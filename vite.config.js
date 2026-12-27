@@ -3,7 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'production' ? '/Overtime/' : '/',
   plugins: [
     tailwindcss(),
     VitePWA({
@@ -13,8 +14,8 @@ export default defineConfig({
       workbox: {
         skipWaiting: false,
         clientsClaim: true,
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/data\//],
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\/data\//],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.destination === 'font',
@@ -47,4 +48,4 @@ export default defineConfig({
     open: true,
   },
   publicDir: 'public',
-})
+}))

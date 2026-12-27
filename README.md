@@ -8,7 +8,7 @@ PWA فارسی برای ثبت روزانه اضافهکاری، محاسبه ض
 |---------|-------------|
 | `npm run dev` | Dev server → localhost:3000 |
 | `npm run build` | Production build → /dist |
-| `npm run preview` | Preview production build |
+| `npm run preview` | Preview production build → localhost:4173/Overtime/ |
 | `npm run clean` | Delete /dist |
 
 ## Docs

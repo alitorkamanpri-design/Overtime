@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>UI Kit — اضافهکاری</title>
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="./src/css/main.css" />
   </head>
   <body class="bg-bg-secondary text-text-primary antialiased">
     <main id="kit-root" class="max-w-3xl mx-auto px-lg py-3xl flex flex-col gap-3xl safe-top"></main>
     <script type="module">
-      import { ui, el } from '/src/ui/classes.js'
+      import { ui, el } from './src/ui/classes.js'
       import {
         createButton,
         createCheckbox,
@@ -22,8 +22,8 @@
         createSwitch,
         createTextarea,
         createTrendChart,
-      } from '/src/ui/components.js'
-      import { showToast, openBottomSheet, showUpdatePrompt } from '/src/ui/feedback.js'
+      } from './src/ui/components.js'
+      import { showToast, openBottomSheet, showUpdatePrompt } from './src/ui/feedback.js'
 
       const root = document.getElementById('kit-root')
 
@@ -39,7 +39,7 @@
           onClick: () => document.documentElement.setAttribute('data-theme', 'dark'),
         }),
         el('a', {
-          href: '/',
+          href: './',
           className: `${ui.btnPrimary} ${ui.btnBlock} max-w-48`,
           text: 'بازگشت به اپ',
         }),
